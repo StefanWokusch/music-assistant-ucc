@@ -1,0 +1,6 @@
+{
+  "manifest": {
+    "name": "UCC Party Bridge",
+    "description": "Liefert UCC Party Mode über die authentifizierte Music-Assistant-API eine Vorschau auf Beats, Taktanfänge, Energie und Stimmung für musiksynchrones Licht. Der Zugriff ist schreibgeschützt."
+  }
+}

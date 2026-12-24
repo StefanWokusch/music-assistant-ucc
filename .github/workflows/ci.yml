@@ -1,0 +1,54 @@
+name: Bridge checks and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare MA test fixtures
+        run: |
+          python3 -m pip install --only-binary=:all: --target "$RUNNER_TEMP/fixtures" pytest==9.0.2 pytest-asyncio==1.3.0
+      - name: Verify setup and API on an isolated MA server
+        run: |
+          docker run --rm --network none --entrypoint /app/venv/bin/python \
+            -v "$PWD:/test:ro" -w /test -v "$RUNNER_TEMP/fixtures:/fixtures:ro" \
+            -e PYTHONPATH=/fixtures ghcr.io/music-assistant/server:2.11.2 \
+            -B -m unittest discover -s tests -v
+
+  catalog:
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ['2.11', beta, nightly]
+    uses: music-assistant/community-catalog/.github/workflows/check-provider.yml@main
+    with:
+      folder: ucc_party_bridge
+      channel: ${{ matrix.channel }}
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [test, catalog]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the tested tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "UCC Party Bridge $GITHUB_REF_NAME" --generate-notes

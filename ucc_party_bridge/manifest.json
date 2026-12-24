@@ -1,0 +1,14 @@
+{
+  "type": "plugin",
+  "domain": "ucc_party_bridge",
+  "name": "UCC Party Bridge",
+  "description": "Shares read-only beat, downbeat, energy and mood previews with UCC Party Mode for synchronized lighting over the authenticated Music Assistant API.",
+  "codeowners": [
+    "@StefanWokusch"
+  ],
+  "requirements": [],
+  "multi_instance": false,
+  "icon": "pulse",
+  "stage": "beta",
+  "documentation": "https://github.com/StefanWokusch/music-assistant-ucc#readme"
+}
